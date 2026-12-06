@@ -1,0 +1,159 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Steps from '../components/Steps.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { useT, path, type Lang } from '../i18n';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const p = t.howPage;
+---
+
+<Base lang={lang} route="how" title={p.title} description={p.description}>
+  <PageHero eyebrow={p.eyebrow} title={p.heading} lead={p.lead}>
+    <a href={path('sell', lang)} class="btn btn--lg" style="margin-top:1rem">{t.common.ctaLong}</a>
+  </PageHero>
+
+  <section class="section">
+    <div class="container how-grid">
+      <Steps lang={lang} variant="column" />
+      <aside class="card docs">
+        <div class="icon-badge"><Icon name="file" /></div>
+        <h2>{p.docsTitle}</h2>
+        <p>{p.docsIntro}</p>
+        <ul class="checklist">{p.docs.map((d) => <li>{d}</li>)}</ul>
+        <p class="docs__note">{p.docsNote}</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container">
+      <div class="section-head">
+        <h2>{p.compareTitle}</h2>
+      </div>
+      <div class="compare-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              {p.compareHead.map((h, i) => (i === 0 ? <td /> : <th scope="col" class:list={{ 'is-us': i === 1 }}>{h}</th>))}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              p.compareRows.map(([label, us, them]) => (
+                <tr>
+                  <th scope="row">{label}</th>
+                  {[us, them].map((v, i) => (
+                    <td class:list={[`v-${v}`, { 'is-us': i === 0 }]}>
+                      <span class="mark">
+                        <Icon name={v === 'yes' ? 'check' : v === 'no' ? 'x' : 'minus'} size={18} />
+                      </span>
+                      <span>{p.compareLegend[v as 'yes' | 'no' | 'partly']}</span>
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  .how-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+  .docs {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+  }
+  .docs h2 {
+    font-size: var(--step-2);
+  }
+  .docs__note {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  @media (max-width: 900px) {
+    .how-grid {
+      grid-template-columns: 1fr;
+    }
+    .docs {
+      position: static;
+    }
+  }
+  .compare-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+  }
+  .compare {
+    width: 100%;
+    min-width: 520px;
+    border-collapse: collapse;
+    background: var(--white);
+  }
+  .compare th,
+  .compare td {
+    padding: 1rem 1.25rem;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+  }
+  .compare tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  .compare thead th {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    color: var(--harbour);
+  }
+  .compare tbody th {
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .compare .is-us {
+    background: rgb(240 162 59 / 0.1);
+  }
+  .compare td {
+    white-space: nowrap;
+    width: 22%;
+  }
+  .compare td > span {
+    vertical-align: middle;
+  }
+  .mark {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    margin-right: 0.5rem;
+  }
+  .v-yes .mark {
+    background: var(--quay);
+    color: var(--white);
+  }
+  .v-no .mark {
+    background: #f3dcd6;
+    color: var(--brick);
+  }
+  .v-partly .mark {
+    background: var(--sand-deep);
+    color: var(--muted);
+  }
+</style>

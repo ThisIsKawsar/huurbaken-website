@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { useT, type Lang } from '../i18n';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const p = t.imprintPage;
+---
+
+<Base lang={lang} route="imprint" title={p.title} description={p.description}>
+  <PageHero title={p.heading} lead={p.intro} />
+  <section class="section">
+    <div class="container prose">
+      <dl class="imprint">
+        {
+          p.rows.map((r) => (
+            <div>
+              <dt>{r.label}</dt>
+              <dd>{r.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="credits">{p.credits}</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .imprint {
+    margin: 0;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .imprint div {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 1rem;
+    padding: 0.9rem 1.25rem;
+  }
+  .imprint div + div {
+    border-top: 1px solid var(--line);
+  }
+  .imprint dt {
+    font-weight: 600;
+    color: var(--harbour);
+  }
+  .imprint dd {
+    margin: 0;
+  }
+  .credits {
+    margin-top: 2rem;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  @media (max-width: 520px) {
+    .imprint div {
+      grid-template-columns: 1fr;
+      gap: 0.1rem;
+    }
+  }
+</style>

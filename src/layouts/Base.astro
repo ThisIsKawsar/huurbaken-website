@@ -1,0 +1,106 @@
+---
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/inter/index.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileCta from '../components/MobileCta.astro';
+import { useT, languages, routes, type Lang, type RouteKey } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  route: RouteKey | null; // null for pages without a translated twin (404)
+  title: string;
+  description?: string;
+  noindex?: boolean;
+  hideMobileCta?: boolean;
+}
+
+const { lang, route, title, description, noindex = false, hideMobileCta = false } = Astro.props;
+const t = useT(lang);
+const site = Astro.site ?? new URL('https://huurbaken.netlify.app');
+const abs = (p: string) => new URL(p, site).href;
+const canonical = route ? abs(routes[route][lang]) : undefined;
+const desc = description ?? t.meta.defaultDescription;
+const ogImage = abs(`/og-${lang}.png`);
+
+const orgLd = {
+  '@context': 'https://schema.org',
+  '@type': 'RealEstateAgent',
+  name: 'Huurbaken',
+  legalName: 'Huurbaken GmbH',
+  url: abs('/'),
+  logo: abs('/logo.svg'),
+  image: ogImage,
+  telephone: t.common.phone,
+  email: t.common.email,
+  foundingDate: '2011',
+  areaServed: ['NL', 'DE'],
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Musterstraße 12',
+    postalCode: '40213',
+    addressLocality: 'Düsseldorf',
+    addressCountry: 'DE',
+  },
+};
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={desc} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {
+      route &&
+        languages.map((l) => <link rel="alternate" hreflang={l} href={abs(routes[route][l])} />)
+    }
+    {route && <link rel="alternate" hreflang="x-default" href={abs(routes[route].nl)} />}
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#0E2B3A" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Huurbaken" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={t.meta.locale} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(orgLd)} />
+    {
+      route === 'home' && lang === 'nl' && (
+        <script is:inline>
+          // Returning visitor who explicitly chose English → send them to /en/
+          try { if (localStorage.getItem('hb-lang') === 'en' && location.pathname === '/') location.replace('/en/' + location.search); } catch (e) {}
+        </script>
+      )
+    }
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t.common.skip}</a>
+    <Header lang={lang} route={route} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    {!hideMobileCta && <MobileCta lang={lang} />}
+  </body>
+</html>
+
+<style is:global>
+  main:focus {
+    outline: none;
+  }
+</style>

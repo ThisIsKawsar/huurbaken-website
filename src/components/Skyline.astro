@@ -1,0 +1,109 @@
+---
+/**
+ * A deterministic street of Dutch gables, German Altbau and modern blocks.
+ * Lit (amber) windows = homes that are lived in — the people who stay.
+ */
+interface Props {
+  variant?: 'dark' | 'light';
+  class?: string;
+  width?: number;
+}
+const { variant = 'dark', class: cls, width = 1200 } = Astro.props;
+
+type Kind = 'altbau' | 'gable' | 'step' | 'block' | 'house';
+const pattern: { t: Kind; w: number; h: number }[] = [
+  { t: 'altbau', w: 150, h: 190 },
+  { t: 'gable', w: 66, h: 205 },
+  { t: 'step', w: 74, h: 182 },
+  { t: 'gable', w: 62, h: 168 },
+  { t: 'block', w: 168, h: 150 },
+  { t: 'house', w: 104, h: 112 },
+  { t: 'altbau', w: 138, h: 176 },
+  { t: 'step', w: 70, h: 198 },
+  { t: 'gable', w: 66, h: 172 },
+  { t: 'block', w: 150, h: 222 },
+  { t: 'house', w: 96, h: 104 },
+  { t: 'altbau', w: 140, h: 188 },
+];
+
+const H = 240; // ground line
+const pal =
+  variant === 'dark'
+    ? { a: '#17394b', b: '#1d4459', c: '#13324300', d: '#214b61', win: '#0f2e3e', lit: '#F0A23B', lit2: '#F7C77C', ground: '#1b4257' }
+    : { a: '#dcd2bf', b: '#e4dbca', c: '#00000000', d: '#d4c8b2', win: '#f5efe4', lit: '#F0A23B', lit2: '#F7C77C', ground: '#d4c8b2' };
+const bodies = [pal.a, pal.b, pal.d];
+
+// tiny deterministic hash → "random" lit windows that never change between builds
+const lit = (i: number, j: number, k: number) => ((i * 73 + j * 31 + k * 17) % 11) % 4 === 0;
+
+let x = 0;
+let i = 0;
+const parts: string[] = [];
+while (x < width) {
+  const b = pattern[i % pattern.length];
+  const fill = bodies[i % bodies.length];
+  const top = H - b.h;
+  const win = (wx: number, wy: number, ww: number, wh: number, j: number, k: number) => {
+    const on = lit(i, j, k);
+    const c = on ? ((i + j) % 3 === 0 ? pal.lit2 : pal.lit) : pal.win;
+    return `<rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" rx="1.5" fill="${c}"/>`;
+  };
+  let s = '';
+  if (b.t === 'altbau') {
+    s += `<rect x="${x}" y="${top}" width="${b.w}" height="${b.h}" fill="${fill}"/>`;
+    s += `<rect x="${x - 4}" y="${top - 6}" width="${b.w + 8}" height="8" fill="${fill}"/>`;
+    const cols = Math.floor((b.w - 20) / 28);
+    const floors = Math.floor((b.h - 46) / 36);
+    const gx = (b.w - cols * 28) / 2 + 7;
+    for (let k = 0; k < floors; k++)
+      for (let j = 0; j < cols; j++) s += win(x + gx + j * 28, top + 16 + k * 36, 14, 22, j, k);
+    s += `<rect x="${x + b.w / 2 - 9}" y="${H - 28}" width="18" height="28" rx="9" fill="${pal.win}"/>`;
+  } else if (b.t === 'gable' || b.t === 'step') {
+    const gh = 34;
+    s += `<rect x="${x}" y="${top + gh}" width="${b.w}" height="${b.h - gh}" fill="${fill}"/>`;
+    if (b.t === 'gable') {
+      // bell / neck gable
+      const nw = b.w * 0.36;
+      s += `<path d="M${x} ${top + gh} L${x + (b.w - nw) / 2} ${top + 12} L${x + (b.w - nw) / 2} ${top} L${x + (b.w + nw) / 2} ${top} L${x + (b.w + nw) / 2} ${top + 12} L${x + b.w} ${top + gh} Z" fill="${fill}"/>`;
+    } else {
+      // stepped gable
+      const st = b.w / 7;
+      s += `<path d="M${x} ${top + gh} V${top + 26} H${x + st} V${top + 18} H${x + 2 * st} V${top + 9} H${x + 3 * st} V${top} H${x + 4 * st} V${top + 9} H${x + 5 * st} V${top + 18} H${x + 6 * st} V${top + 26} H${x + b.w} V${top + gh} Z" fill="${fill}"/>`;
+    }
+    s += win(x + b.w / 2 - 5, top + 14, 10, 12, 9, 9);
+    const floors = Math.floor((b.h - gh - 40) / 34);
+    for (let k = 0; k < floors; k++)
+      for (let j = 0; j < 2; j++) s += win(x + b.w / 2 - 19 + j * 24, top + gh + 12 + k * 34, 14, 22, j, k);
+    s += `<rect x="${x + b.w / 2 - 8}" y="${H - 26}" width="16" height="26" fill="${pal.win}"/>`;
+  } else if (b.t === 'block') {
+    s += `<rect x="${x}" y="${top}" width="${b.w}" height="${b.h}" fill="${fill}"/>`;
+    const floors = Math.floor((b.h - 30) / 26);
+    const cols = Math.floor((b.w - 16) / 34);
+    const gx = (b.w - cols * 34) / 2 + 4;
+    for (let k = 0; k < floors; k++)
+      for (let j = 0; j < cols; j++) s += win(x + gx + j * 34, top + 14 + k * 26, 26, 14, j, k);
+  } else {
+    // pitched-roof house
+    const rh = 40;
+    s += `<rect x="${x + 6}" y="${top + rh}" width="${b.w - 12}" height="${b.h - rh}" fill="${fill}"/>`;
+    s += `<path d="M${x} ${top + rh + 2} L${x + b.w / 2} ${top} L${x + b.w} ${top + rh + 2} Z" fill="${fill}"/>`;
+    s += `<rect x="${x + b.w - 30}" y="${top + 8}" width="10" height="20" fill="${fill}"/>`;
+    s += win(x + 18, top + rh + 14, 20, 18, 1, 1);
+    s += win(x + b.w - 38, top + rh + 14, 20, 18, 2, 3);
+    s += `<rect x="${x + b.w / 2 - 9}" y="${H - 30}" width="18" height="30" rx="9" fill="${pal.lit}"/>`;
+  }
+  parts.push(s);
+  x += b.w + 6;
+  i++;
+}
+const svg = parts.join('') + `<rect x="0" y="${H}" width="${width}" height="${260 - H}" fill="${pal.ground}"/>`;
+---
+
+<svg
+  class={cls}
+  viewBox={`0 0 ${width} 260`}
+  preserveAspectRatio="xMidYMax slice"
+  aria-hidden="true"
+  focusable="false"
+  set:html={svg}
+/>

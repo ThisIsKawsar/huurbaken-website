@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import FaqList from '../components/FaqList.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { useT, path, type Lang } from '../i18n';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const p = t.faqPage;
+---
+
+<Base lang={lang} route="faq" title={p.title} description={p.description}>
+  <PageHero eyebrow={p.eyebrow} title={p.heading} lead={p.lead} />
+  <section class="section">
+    <div class="container faq-page">
+      <FaqList lang={lang} schema />
+      <aside class="card contact-card">
+        <h2>{p.stillTitle}</h2>
+        <p>{p.stillText}</p>
+        <ul>
+          <li><Icon name="phone" size={20} /><a href={t.common.phoneHref}>{t.common.phone}</a></li>
+          <li><Icon name="mail" size={20} /><a href={`mailto:${t.common.email}`}>{t.common.email}</a></li>
+          <li><Icon name="clock" size={20} /><span>{t.common.hours}</span></li>
+        </ul>
+        <a class="btn btn--block" href={path('sell', lang)}>{t.common.cta}</a>
+      </aside>
+    </div>
+  </section>
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  .faq-page {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+  .contact-card {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+  }
+  .contact-card h2 {
+    font-size: var(--step-2);
+  }
+  .contact-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 1.25rem 0 1.5rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .contact-card li {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+  }
+  .contact-card li :global(svg) {
+    color: var(--quay);
+    flex: none;
+  }
+  .contact-card a:not(.btn) {
+    font-weight: 600;
+    color: var(--harbour);
+  }
+  @media (max-width: 900px) {
+    .faq-page {
+      grid-template-columns: 1fr;
+    }
+    .contact-card {
+      position: static;
+    }
+  }
+</style>

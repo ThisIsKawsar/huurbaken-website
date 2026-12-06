@@ -1,0 +1,53 @@
+---
+/** Small stroke icon set (24×24, drawn for Huurbaken). */
+interface Props {
+  name: keyof typeof icons;
+  size?: number;
+  class?: string;
+}
+const icons = {
+  phone:
+    '<path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5L16 14l4 1.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  minus: '<path d="M6 12h12"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  arrowLeft: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+  users:
+    '<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.6c1.6.7 2.6 2.3 3 4.9"/>',
+  bolt: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
+  euro: '<path d="M17.5 6.5A7 7 0 1 0 17.5 17.5"/><path d="M4 10.5h9M4 13.5h9"/>',
+  wrench: '<path d="M15.5 3.5a5 5 0 0 0-4.8 6.6L3.8 17a2.1 2.1 0 0 0 3 3l6.9-6.9a5 5 0 0 0 6.600-4.800l-3.100 1.900-2.400-1 -.6-2.500z"/>',
+  eyeOff:
+    '<path d="M3 3l18 18"/><path d="M10.6 6.1A9.7 9.7 0 0 1 12 6c5 0 8.500 4.500 9 6-.3.9-1.300 2.500-2.900 3.900M6.400 7.500C4.500 8.800 3.400 10.700 3 12c.5 1.500 4 6 9 6 1.600 0 3-.4 4.300-1.100"/><path d="M9.900 10a3 3 0 0 0 4.100 4.100"/>',
+  userCheck: '<circle cx="9.5" cy="8" r="3.5"/><path d="M3 20c.7-3.700 3.300-5.500 6.500-5.500 1.500 0 2.800.4 3.900 1.200"/><path d="m15 18 2 2 4-4.500"/>',
+  pin: '<path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',
+  file: '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+  shield: '<path d="M12 3 4.500 6v6c0 4.500 3.200 7.800 7.500 9 4.300-1.200 7.500-4.500 7.500-9V6z"/><path d="m8.500 12 2.500 2.500 4.500-5"/>',
+  quote:
+    '<path d="M9.5 7C6.500 7 5 9 5 12v5h5v-5H7.500c0-2 .8-3 2-3zM19 7c-3 0-4.500 2-4.500 5v5h5v-5H17c0-2 .8-3 2-3z"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.500h8M8 12.500h5"/>',
+  calendar: '<rect x="3.500" y="5" width="17" height="15" rx="2"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8.500-8.500M16 7l2.500 2.500M14 9l2 2"/>',
+} as const;
+const { name, size = 24, class: cls } = Astro.props;
+---
+
+<svg
+  class={cls}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  set:html={icons[name]}
+/>

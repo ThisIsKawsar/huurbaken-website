@@ -1,0 +1,507 @@
+---
+import Base from '../layouts/Base.astro';
+import LeadForm from '../components/LeadForm.astro';
+import Skyline from '../components/Skyline.astro';
+import Icon from '../components/Icon.astro';
+import Steps from '../components/Steps.astro';
+import PropertyArt from '../components/PropertyArt.astro';
+import Estimator from '../components/Estimator.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { useT, path, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const h = t.home;
+const whyIcons = ['users', 'bolt', 'euro', 'wrench', 'eyeOff', 'userCheck'] as const;
+---
+
+<Base lang={lang} route="home" title={h.title} description={h.description}>
+  <!-- ── Hero ── -->
+  <section class="hero">
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow">{h.hero.eyebrow}</p>
+        <h1>
+          {h.hero.title}
+          <span>{h.hero.titleAccent}</span>
+        </h1>
+        <p class="hero__lead">{h.hero.lead}</p>
+        <ul class="checklist checklist--amber hero__points">
+          {h.hero.points.map((p) => <li>{p}</li>)}
+        </ul>
+        <a class="hero__phone" href={t.common.phoneHref}>
+          <span class="hero__phone-icon"><Icon name="phone" size={20} /></span>
+          <span>
+            <small>{t.common.callUs} · {t.common.hours}</small>
+            <strong>{t.common.phone}</strong>
+          </span>
+        </a>
+      </div>
+      <div class="hero__form" id="offer">
+        <div class="form-card">
+          <h2>{t.form.quickTitle}</h2>
+          <p>{t.form.quickIntro}</p>
+          <LeadForm lang={lang} variant="quick" id="hero-form" source="home-hero" />
+        </div>
+      </div>
+    </div>
+    <Skyline class="hero__skyline" />
+  </section>
+
+  <!-- ── Stats ── -->
+  <section class="stats" aria-label={lang === 'nl' ? 'Huurbaken in cijfers' : 'Huurbaken in numbers'}>
+    <div class="container">
+      <dl class="stats__grid">
+        {
+          h.stats.map((s) => (
+            <div>
+              <dt>{s.label}</dt>
+              <dd>{s.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- ── Why ── -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{h.why.eyebrow}</p>
+        <h2>{h.why.title}</h2>
+        <p>{h.why.intro}</p>
+      </div>
+      <div class="grid grid--3">
+        {
+          h.why.items.map((item, i) => (
+            <article class="card">
+              <div class="icon-badge">
+                <Icon name={whyIcons[i]} />
+              </div>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ── How it works ── -->
+  <section class="section section--navy">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{h.how.eyebrow}</p>
+        <h2>{h.how.title}</h2>
+      </div>
+      <Steps lang={lang} />
+      <a class="more-link more-link--light" href={path('how', lang)}>{h.how.more}</a>
+    </div>
+  </section>
+
+  <!-- ── What we buy ── -->
+  <section class="section section--white">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{h.buy.eyebrow}</p>
+        <h2>{h.buy.title}</h2>
+      </div>
+      <div class="types">
+        {
+          t.propertyTypes.map((p) => (
+            <a class="type-card" href={`${path('sell', lang)}?type=${p.kind}`}>
+              <div class="type-card__art">
+                <PropertyArt kind={p.kind} />
+              </div>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </a>
+          ))
+        }
+      </div>
+      <a class="more-link" href={path('buy', lang)}>{h.buy.more}</a>
+    </div>
+  </section>
+
+  <!-- ── Situations ── -->
+  <section class="section">
+    <div class="container situations">
+      <div>
+        <p class="eyebrow">{h.situations.eyebrow}</p>
+        <h2>{h.situations.title}</h2>
+        <div class="situations__art">
+          <PropertyArt kind="multi" />
+        </div>
+      </div>
+      <ul class="checklist situations__list">
+        {h.situations.items.map((s) => <li>{s}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── Estimator ── -->
+  <section class="section section--navy" id="estimate">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t.estimator.eyebrow}</p>
+        <h2>{t.estimator.title}</h2>
+        <p>{t.estimator.intro}</p>
+      </div>
+      <Estimator lang={lang} />
+    </div>
+  </section>
+
+  <!-- ── Testimonials ── -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head section-head--center">
+        <p class="eyebrow">{h.testimonials.eyebrow}</p>
+        <h2>{h.testimonials.title}</h2>
+      </div>
+      <div class="grid grid--3">
+        {
+          h.testimonials.items.map((q) => (
+            <figure class="quote">
+              <Icon name="quote" size={32} class="quote__mark" />
+              <blockquote>
+                <p>{q.quote}</p>
+              </blockquote>
+              <figcaption>
+                <span class="quote__avatar" aria-hidden="true">
+                  {q.name.charAt(0)}
+                </span>
+                <span>
+                  <strong>{q.name}</strong>
+                  <small>
+                    {q.place} · {q.detail}
+                  </small>
+                </span>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FAQ ── -->
+  <section class="section section--white">
+    <div class="container faq-split">
+      <div>
+        <p class="eyebrow">{h.faq.eyebrow}</p>
+        <h2>{h.faq.title}</h2>
+        <a class="more-link" href={path('faq', lang)}>{h.faq.more}</a>
+      </div>
+      <FaqList lang={lang} limit={5} />
+    </div>
+  </section>
+
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  /* Hero */
+  .hero {
+    position: relative;
+    background: var(--harbour);
+    color: #c9d6dc;
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+    padding-bottom: clamp(8rem, 16vw, 12rem);
+    overflow: hidden;
+  }
+  .hero::before {
+    /* beacon glow */
+    content: '';
+    position: absolute;
+    width: 900px;
+    height: 900px;
+    left: -300px;
+    top: -420px;
+    background: radial-gradient(closest-side, rgb(240 162 59 / 0.16), transparent);
+    pointer-events: none;
+  }
+  .hero__grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+  .hero h1 {
+    color: var(--white);
+    font-size: clamp(2.3rem, 1.6rem + 3vw, 4rem);
+    max-width: 16ch;
+  }
+  .hero h1 span {
+    display: block;
+    color: var(--amber);
+    font-style: italic;
+    font-weight: 500;
+  }
+  .hero__lead {
+    font-size: var(--step-1);
+    max-width: 54ch;
+    color: #c2d0d6;
+  }
+  .hero__points {
+    margin: 1.75rem 0 2rem;
+    color: var(--white);
+    font-weight: 500;
+  }
+  .hero__phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .hero__phone:hover {
+    color: var(--amber);
+  }
+  .hero__phone-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1.5px solid rgb(255 255 255 / 0.25);
+    color: var(--amber);
+  }
+  .hero__phone small {
+    display: block;
+    color: #9fb2bb;
+    font-size: 0.8rem;
+  }
+  .hero__phone strong {
+    font-size: 1.2rem;
+  }
+  .form-card {
+    background: var(--white);
+    color: var(--ink);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow-l);
+    padding: clamp(1.4rem, 3.5vw, 2.1rem);
+    border-top: 5px solid var(--amber);
+  }
+  .form-card h2 {
+    font-size: var(--step-2);
+    margin-bottom: 0.25rem;
+  }
+  .form-card > p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 1.25rem;
+  }
+  .hero :global(.hero__skyline) {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: clamp(120px, 18vw, 220px);
+  }
+  @media (max-width: 960px) {
+    .hero__grid {
+      grid-template-columns: 1fr;
+    }
+    .hero h1 {
+      max-width: 20ch;
+    }
+  }
+
+  /* Stats */
+  .stats {
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+  }
+  .stats__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 0;
+  }
+  .stats__grid > div {
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 1.75rem 1rem;
+    text-align: center;
+  }
+  .stats__grid > div + div {
+    border-left: 1px solid var(--line);
+  }
+  .stats dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 600;
+    color: var(--harbour);
+    line-height: 1.1;
+  }
+  .stats dt {
+    color: var(--muted);
+    font-size: var(--step--1);
+    margin-top: 0.3rem;
+  }
+  @media (max-width: 720px) {
+    .stats__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .stats__grid > div:nth-child(3) {
+      border-left: 0;
+    }
+    .stats__grid > div:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
+  }
+
+  .more-link--light {
+    color: var(--amber);
+  }
+  .more-link--light:hover {
+    color: var(--white);
+  }
+
+  /* Property types */
+  .types {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 1.25rem;
+  }
+  .type-card {
+    display: block;
+    padding: 1.25rem;
+    border-radius: var(--radius);
+    background: var(--sand);
+    color: var(--ink);
+    text-decoration: none;
+    transition:
+      transform 0.2s,
+      box-shadow 0.2s,
+      background-color 0.2s;
+  }
+  .type-card:hover {
+    transform: translateY(-3px);
+    background: var(--white);
+    box-shadow: var(--shadow);
+    color: var(--ink);
+  }
+  .type-card__art {
+    border-radius: 10px;
+    background: var(--sand-deep);
+    padding: 1rem 0.5rem 0.25rem;
+    margin-bottom: 1rem;
+  }
+  .type-card h3 {
+    font-size: 1.15rem;
+  }
+  .type-card p {
+    font-size: 0.92rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  /* Situations */
+  .situations {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+  }
+  .situations__art {
+    max-width: 360px;
+    margin-top: 2rem;
+    padding: 1.5rem;
+    border-radius: var(--radius-l);
+    background: var(--sand-deep);
+  }
+  .situations__list {
+    gap: 0;
+  }
+  .situations__list li {
+    padding-block: 1rem;
+    padding-left: 2.4rem;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--step-1);
+    color: var(--harbour);
+  }
+  .situations__list li::before {
+    top: 1.15rem;
+  }
+  @media (max-width: 860px) {
+    .situations {
+      grid-template-columns: 1fr;
+    }
+    .situations__art {
+      display: none;
+    }
+  }
+
+  /* Testimonials */
+  .quote {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    border: 1px solid var(--line);
+  }
+  .quote :global(.quote__mark) {
+    color: var(--amber);
+    margin-bottom: 0.75rem;
+  }
+  .quote blockquote {
+    margin: 0 0 1.5rem;
+    flex: 1;
+    font-family: var(--font-display);
+    font-size: 1.12rem;
+    line-height: 1.5;
+    color: var(--harbour);
+    font-variation-settings: 'opsz' 24;
+  }
+  .quote figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .quote__avatar {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--quay);
+    color: var(--white);
+    font-weight: 700;
+  }
+  .quote strong {
+    display: block;
+    color: var(--harbour);
+  }
+  .quote small {
+    display: block;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* FAQ */
+  .faq-split {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+  .faq-split .more-link {
+    margin-top: 0.5rem;
+  }
+  @media (max-width: 860px) {
+    .faq-split {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

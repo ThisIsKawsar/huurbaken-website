@@ -1,0 +1,194 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { useT, type Lang } from '../i18n';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const p = t.aboutPage;
+const valueIcons = ['euro', 'users', 'key'] as const;
+const avatarColors = ['#2E6E68', '#B5553C', '#1B4257', '#D98A22'];
+---
+
+<Base lang={lang} route="about" title={p.title} description={p.description}>
+  <PageHero eyebrow={p.eyebrow} title={p.heading} lead={p.lead} />
+
+  <section class="section">
+    <div class="container story">
+      <div class="story__mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <g stroke-linecap="round" stroke-linejoin="round">
+            <path d="M32 4v6M19 9l3.5 4.5M45 9l-3.5 4.5" stroke="#F0A23B" stroke-width="4" fill="none"></path>
+            <path d="M32 19 55 36.5V56H9V36.5Z" fill="#0E2B3A" stroke="#0E2B3A" stroke-width="4"></path>
+            <path d="M26 58V47a6 6 0 0 1 12 0v11Z" fill="#F0A23B"></path>
+          </g>
+        </svg>
+        <p>2011 · Düsseldorf</p>
+      </div>
+      <div class="story__text">
+        {p.story.map((para) => <p>{para}</p>)}
+        <dl class="story__stats">
+          {
+            t.home.stats.slice(0, 3).map((s) => (
+              <div>
+                <dd>{s.value}</dd>
+                <dt>{s.label}</dt>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container">
+      <div class="section-head">
+        <h2>{p.valuesTitle}</h2>
+      </div>
+      <div class="grid grid--3">
+        {
+          p.values.map((v, i) => (
+            <article class="card">
+              <div class="icon-badge">
+                <Icon name={valueIcons[i]} />
+              </div>
+              <h3>{v.title}</h3>
+              <p>{v.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>{p.teamTitle}</h2>
+      </div>
+      <ul class="team">
+        {
+          p.team.map((m, i) => (
+            <li>
+              <span class="team__avatar" style={`background:${avatarColors[i % avatarColors.length]}`} aria-hidden="true">
+                {m.initials}
+              </span>
+              <strong>{m.name}</strong>
+              <span>{m.role}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  .story {
+    display: grid;
+    grid-template-columns: 0.7fr 1.3fr;
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+  .story__mark {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    padding: 2.5rem;
+    border-radius: var(--radius-l);
+    background: var(--sand-deep);
+  }
+  .story__mark svg {
+    width: min(160px, 60%);
+  }
+  .story__mark p {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    color: var(--harbour);
+  }
+  .story__text p {
+    font-size: var(--step-1);
+    color: var(--ink);
+  }
+  .story__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 3rem;
+    margin: 2rem 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .story__stats dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 600;
+    color: var(--harbour);
+    line-height: 1.1;
+  }
+  .story__stats dt {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  .story__stats div {
+    display: flex;
+    flex-direction: column;
+  }
+  @media (max-width: 800px) {
+    .story {
+      grid-template-columns: 1fr;
+    }
+    .story__mark {
+      padding: 1.5rem;
+    }
+    .story__mark svg {
+      width: 90px;
+    }
+  }
+  .team {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 1.25rem;
+  }
+  .team li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+    padding: 1.5rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .team__avatar {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    color: var(--white);
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+  }
+  .team strong {
+    color: var(--harbour);
+    font-size: 1.05rem;
+  }
+  .team span:last-child {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+</style>

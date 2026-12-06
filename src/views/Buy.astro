@@ -1,0 +1,171 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import PropertyArt from '../components/PropertyArt.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { useT, path, type Lang } from '../i18n';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const p = t.buyPage;
+---
+
+<Base lang={lang} route="buy" title={p.title} description={p.description}>
+  <PageHero eyebrow={p.eyebrow} title={p.heading} lead={p.lead} />
+
+  <section class="section">
+    <div class="container">
+      <div class="buy-list">
+        {
+          t.propertyTypes.map((pt, i) => (
+            <article class:list={['buy-item', { 'buy-item--flip': i % 2 === 1 }]}>
+              <div class="buy-item__art">
+                <PropertyArt kind={pt.kind} />
+              </div>
+              <div>
+                <h2>{pt.title}</h2>
+                <p>{pt.text}</p>
+                <a class="more-link" href={`${path('sell', lang)}?type=${pt.kind}`}>{t.common.cta}</a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container criteria-grid">
+      <div>
+        <h2>{p.criteriaTitle}</h2>
+        <dl class="criteria">
+          {
+            p.criteria.map((c) => (
+              <div>
+                <dt>{c.label}</dt>
+                <dd>{c.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <aside class="card not-card">
+        <h3>{p.notTitle}</h3>
+        <ul>
+          {p.not.map((n) => <li><Icon name="x" size={18} />{n}</li>)}
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  .buy-list {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 2.5rem);
+  }
+  .buy-item {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: clamp(1.5rem, 5vw, 4rem);
+    align-items: center;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    padding: clamp(1.25rem, 3vw, 2rem);
+  }
+  .buy-item--flip {
+    grid-template-columns: 1fr 320px;
+  }
+  .buy-item--flip .buy-item__art {
+    order: 2;
+  }
+  .buy-item__art {
+    background: var(--sand-deep);
+    border-radius: var(--radius);
+    padding: 1.5rem 1rem 0.5rem;
+  }
+  .buy-item h2 {
+    font-size: var(--step-2);
+  }
+  .buy-item p {
+    color: var(--muted);
+    font-size: var(--step-1);
+    max-width: 52ch;
+  }
+  .buy-item .more-link {
+    margin-top: 0.5rem;
+  }
+  @media (max-width: 760px) {
+    .buy-item,
+    .buy-item--flip {
+      grid-template-columns: 1fr;
+    }
+    .buy-item--flip .buy-item__art {
+      order: 0;
+    }
+  }
+  .criteria-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+  .criteria {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 2rem;
+    margin: 1.5rem 0 0;
+  }
+  .criteria > div {
+    padding: 1rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .criteria dt {
+    font-size: var(--step--1);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--quay);
+  }
+  .criteria dd {
+    margin: 0.2rem 0 0;
+    color: var(--harbour);
+    font-weight: 500;
+  }
+  .not-card {
+    background: var(--sand);
+  }
+  .not-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.7rem;
+  }
+  .not-card li {
+    display: flex;
+    gap: 0.6rem;
+    color: var(--muted);
+  }
+  .not-card li :global(svg) {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--brick);
+  }
+  @media (max-width: 860px) {
+    .criteria-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 520px) {
+    .criteria {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

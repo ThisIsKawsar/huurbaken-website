@@ -1,0 +1,97 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Skyline from '../components/Skyline.astro';
+import { useT, path, type Lang } from '../i18n';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const p = t.thanksPage;
+const [before, after] = p.heading.split('{name}');
+---
+
+<Base lang={lang} route="thanks" title={p.title} description={p.description} noindex hideMobileCta>
+  <section class="thanks">
+    <div class="container thanks__inner">
+      <div class="thanks__icon"><Icon name="check" size={40} /></div>
+      <h1>{before}<span data-lead-name></span>{after}</h1>
+      <p class="lead">{p.lead}</p>
+      <div class="card thanks__card">
+        <h2>{p.nextTitle}</h2>
+        <ul class="checklist">
+          <li>{p.next[0]}</li>
+          <li>{p.next[1]}</li>
+          <li><a href={path('faq', lang)}>{p.next[2]}</a></li>
+        </ul>
+      </div>
+      <div class="thanks__actions">
+        <a class="btn btn--navy" href={path('home', lang)}>{t.common.backHome}</a>
+        <a class="btn btn--ghost" href={t.common.phoneHref}><Icon name="phone" />{t.common.phone}</a>
+      </div>
+      <p class="thanks__demo">{p.demo}</p>
+    </div>
+    <Skyline variant="light" class="thanks__skyline" />
+  </section>
+</Base>
+
+<script>
+  try {
+    const name = sessionStorage.getItem('hb-lead-name');
+    const el = document.querySelector('[data-lead-name]');
+    if (name && el) el.textContent = `, ${name}`;
+  } catch {}
+</script>
+
+<style>
+  .thanks {
+    position: relative;
+    padding-block: clamp(3rem, 8vw, 5rem) clamp(9rem, 18vw, 13rem);
+    overflow: hidden;
+  }
+  .thanks__inner {
+    max-width: 720px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+  .thanks__icon {
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 1.5rem;
+    border-radius: 50%;
+    background: var(--quay);
+    color: var(--white);
+    box-shadow: 0 0 0 10px var(--quay-soft);
+  }
+  .thanks .lead {
+    margin-inline: auto;
+  }
+  .thanks__card {
+    margin: 2rem 0;
+    text-align: left;
+  }
+  .thanks__card h2 {
+    font-size: var(--step-1);
+  }
+  .thanks__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
+  }
+  .thanks__demo {
+    margin-top: 2rem;
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+  .thanks :global(.thanks__skyline) {
+    position: absolute;
+    inset: auto 0 0 0;
+    width: 100%;
+    height: clamp(110px, 16vw, 200px);
+  }
+</style>

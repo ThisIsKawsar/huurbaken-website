@@ -1,0 +1,152 @@
+---
+import Base from '../layouts/Base.astro';
+import LeadForm from '../components/LeadForm.astro';
+import Icon from '../components/Icon.astro';
+import { useT, type Lang } from '../i18n';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const p = t.sellPage;
+---
+
+<Base lang={lang} route="sell" title={p.title} description={p.description} hideMobileCta>
+  <section class="sell">
+    <div class="container sell__grid">
+      <div class="sell__main">
+        <p class="eyebrow">{p.eyebrow}</p>
+        <h1>{p.heading}</h1>
+        <p class="lead">{p.lead}</p>
+        <div class="sell__card">
+          <LeadForm lang={lang} variant="full" id="sell-form" source="sell-page" />
+        </div>
+      </div>
+      <aside class="sell__aside">
+        <div class="aside-card aside-card--navy">
+          <h2>{p.asideTitle}</h2>
+          <ol>
+            {p.aside.map((a, i) => <li><span>{i + 1}</span>{a}</li>)}
+          </ol>
+        </div>
+        <div class="aside-card">
+          <ul class="checklist">
+            {t.common.trust.map((x) => <li>{x}</li>)}
+          </ul>
+        </div>
+        <div class="aside-card">
+          <h2>{p.contactTitle}</h2>
+          <a class="aside-phone" href={t.common.phoneHref}><Icon name="phone" size={20} />{t.common.phone}</a>
+          <a class="aside-mail" href={`mailto:${t.common.email}`}><Icon name="mail" size={20} />{t.common.email}</a>
+          <p class="aside-hours">{t.common.hours}</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sell {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) var(--section);
+    background:
+      radial-gradient(1200px 400px at 10% -10%, rgb(240 162 59 / 0.12), transparent),
+      var(--sand);
+  }
+  .sell__grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+  .sell h1 {
+    font-size: var(--step-4);
+    max-width: 18ch;
+  }
+  .sell__card {
+    margin-top: 2rem;
+    background: var(--white);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow);
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+  }
+  .sell__aside {
+    display: grid;
+    gap: 1rem;
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+  }
+  .aside-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+  }
+  .aside-card h2 {
+    font-size: var(--step-1);
+  }
+  .aside-card--navy {
+    background: var(--harbour);
+    border-color: var(--harbour);
+    color: #c9d6dc;
+  }
+  .aside-card--navy h2 {
+    color: var(--white);
+  }
+  .aside-card ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.9rem;
+  }
+  .aside-card ol li {
+    display: flex;
+    gap: 0.75rem;
+    font-size: 0.95rem;
+  }
+  .aside-card ol span {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--amber);
+    color: var(--harbour);
+    font-weight: 800;
+    font-size: 0.8rem;
+  }
+  .aside-phone,
+  .aside-mail {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--harbour);
+    font-weight: 600;
+    text-decoration: none;
+    padding: 0.35rem 0;
+    word-break: break-word;
+  }
+  .aside-phone {
+    font-size: 1.2rem;
+  }
+  .aside-phone :global(svg),
+  .aside-mail :global(svg) {
+    color: var(--quay);
+    flex: none;
+  }
+  .aside-hours {
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  @media (max-width: 960px) {
+    .sell__grid {
+      grid-template-columns: 1fr;
+    }
+    .sell__aside {
+      position: static;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,138 @@
+---
+import Icon from './Icon.astro';
+import { useT, type Lang } from '../i18n';
+interface Props {
+  lang: Lang;
+  variant?: 'row' | 'column';
+}
+const { lang, variant = 'row' } = Astro.props;
+const t = useT(lang);
+const icons = ['chat', 'phone', 'file', 'key'] as const;
+---
+
+<ol class:list={['steps-list', `steps-list--${variant}`]}>
+  {
+    t.steps.map((s, i) => (
+      <li class="steps-list__item">
+        <div class="steps-list__marker">
+          <Icon name={icons[i]} />
+          <span class="steps-list__n">{i + 1}</span>
+        </div>
+        <div>
+          <p class="steps-list__time">{s.time}</p>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .steps-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.5rem;
+    counter-reset: step;
+  }
+  .steps-list--row {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .steps-list__item {
+    position: relative;
+  }
+  .steps-list--row .steps-list__item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 28px;
+    left: 72px;
+    right: -1rem;
+    border-top: 2px dashed rgb(240 162 59 / 0.55);
+  }
+  .steps-list__marker {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: var(--harbour);
+    color: var(--amber);
+    margin-bottom: 1.1rem;
+  }
+  :global(.section--navy) .steps-list__marker {
+    background: var(--harbour-80);
+  }
+  .steps-list__n {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--amber);
+    color: var(--harbour);
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+  .steps-list__time {
+    display: inline-block;
+    margin: 0 0 0.5rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: var(--quay-soft);
+    color: var(--quay);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  :global(.section--navy) .steps-list__time {
+    background: rgb(240 162 59 / 0.14);
+    color: var(--amber);
+  }
+  .steps-list p:last-child {
+    margin: 0;
+  }
+  .steps-list--column {
+    gap: 0;
+  }
+  .steps-list--column .steps-list__item {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 1.5rem;
+    padding-bottom: 2.25rem;
+  }
+  .steps-list--column .steps-list__item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 27px;
+    top: 64px;
+    bottom: 8px;
+    border-left: 2px dashed rgb(240 162 59 / 0.6);
+  }
+  .steps-list--column h3 {
+    font-size: var(--step-2);
+  }
+  @media (max-width: 960px) {
+    .steps-list--row {
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem 1.5rem;
+    }
+    .steps-list--row .steps-list__item::after {
+      display: none;
+    }
+  }
+  @media (max-width: 560px) {
+    .steps-list--row {
+      grid-template-columns: 1fr;
+    }
+    .steps-list--row .steps-list__item {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 1.1rem;
+    }
+  }
+</style>

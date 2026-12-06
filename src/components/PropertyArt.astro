@@ -1,0 +1,71 @@
+---
+/** Flat illustrations for each property type we buy. */
+interface Props {
+  kind: string;
+  class?: string;
+}
+const { kind, class: cls } = Astro.props;
+const N = '#0E2B3A'; // harbour
+const Q = '#2E6E68'; // quay
+const A = '#F0A23B'; // amber
+const S = '#F5EFE4'; // sand
+const B = '#B5553C'; // brick
+
+const grid = (x0: number, y0: number, cols: number, rows: number, w: number, h: number, gx: number, gy: number, litAt: number[] = []) => {
+  let s = '';
+  let n = 0;
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++) {
+      s += `<rect x="${x0 + c * gx}" y="${y0 + r * gy}" width="${w}" height="${h}" rx="1.5" fill="${litAt.includes(n) ? A : S}"/>`;
+      n++;
+    }
+  return s;
+};
+
+const art: Record<string, string> = {
+  apartment: `
+    <rect x="58" y="26" width="84" height="110" rx="3" fill="${N}"/>
+    <rect x="54" y="22" width="92" height="8" rx="2" fill="${Q}"/>
+    ${grid(68, 40, 3, 4, 16, 14, 24, 22, [4])}
+    <rect x="66" y="58" width="68" height="3" fill="${Q}" opacity=".6"/>
+    <rect x="66" y="80" width="68" height="3" fill="${Q}" opacity=".6"/>
+    <rect x="66" y="102" width="68" height="3" fill="${Q}" opacity=".6"/>
+    <rect x="92" y="118" width="16" height="18" rx="2" fill="${A}"/>`,
+  house: `
+    <rect x="128" y="38" width="12" height="24" fill="${B}"/>
+    <path d="M44 74 100 30l56 44z" fill="${B}" stroke="${B}" stroke-width="6" stroke-linejoin="round"/>
+    <rect x="54" y="70" width="92" height="66" fill="${N}"/>
+    <rect x="66" y="84" width="22" height="20" rx="2" fill="${S}"/>
+    <rect x="112" y="84" width="22" height="20" rx="2" fill="${A}"/>
+    <path d="M91 136v-20a9 9 0 0 1 18 0v20z" fill="${A}"/>
+    <circle cx="168" cy="104" r="16" fill="${Q}"/><rect x="166" y="112" width="4" height="24" fill="${N}"/>`,
+  multi: `
+    <rect x="46" y="22" width="108" height="114" fill="${N}"/>
+    <rect x="40" y="16" width="120" height="10" rx="2" fill="${Q}"/>
+    <rect x="46" y="44" width="108" height="3" fill="${Q}" opacity=".5"/>
+    ${grid(56, 32, 4, 4, 12, 18, 26, 24, [2, 9])}
+    <path d="M90 136v-22a10 10 0 0 1 20 0v22z" fill="${A}"/>`,
+  mixed: `
+    <rect x="50" y="20" width="100" height="116" fill="${N}"/>
+    <path d="M50 20h100l-8-10H58z" fill="${Q}"/>
+    ${grid(60, 30, 4, 2, 14, 18, 23, 28, [5])}
+    <rect x="50" y="88" width="100" height="6" fill="${Q}"/>
+    <path d="M46 94h108l-6 14H52z" fill="${B}"/>
+    <path d="M58 94l-3 14M76 94v14M94 94v14M112 94v14M130 94v14M148 94l2 14" stroke="${S}" stroke-width="5" opacity=".8"/>
+    <rect x="58" y="112" width="58" height="24" rx="2" fill="${A}" opacity=".9"/>
+    <rect x="124" y="112" width="18" height="24" rx="2" fill="${S}"/>`,
+  portfolio: `
+    <rect x="22" y="62" width="50" height="74" fill="${Q}"/>
+    ${grid(30, 72, 2, 3, 12, 12, 22, 20, [3])}
+    <path d="M76 40l16-14 16 14v96H76z" fill="${N}"/>
+    ${grid(84, 50, 2, 4, 8, 14, 16, 21, [0, 6])}
+    <rect x="112" y="76" width="66" height="60" fill="${N}"/>
+    <path d="M108 78 145 50l37 28z" fill="${B}"/>
+    ${grid(122, 88, 3, 2, 12, 12, 18, 22, [1])}`,
+};
+---
+
+<svg class={cls} viewBox="0 0 200 150" aria-hidden="true" focusable="false">
+  <ellipse cx="100" cy="137" rx="92" ry="6" fill="#0E2B3A" opacity=".08"></ellipse>
+  <g set:html={art[kind] ?? art.multi} />
+</svg>

@@ -1,0 +1,784 @@
+---
+/**
+ * Lead capture form — the primary goal of the site.
+ *
+ * variant="quick": compact one-step form (hero / CTA bands)
+ * variant="full":  three-step form with property + situation details
+ *
+ * Works without JavaScript (plain POST to Netlify Forms → thank-you page).
+ * With JS: inline validation, step navigation and an async submit.
+ * Set PUBLIC_FORM_ENDPOINT to post to another backend (e.g. Formspree) instead.
+ */
+import Icon from './Icon.astro';
+import { useT, fmt, path, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  variant?: 'quick' | 'full';
+  id?: string;
+  source?: string;
+}
+const { lang, variant = 'quick', id = `lead-${variant}`, source = 'website' } = Astro.props;
+const t = useT(lang);
+const f = t.form.fields;
+const o = t.form.options;
+const formName = variant === 'quick' ? 'lead-quick' : 'lead-full';
+const thanks = path('thanks', lang);
+const privacyHref = path('privacy', lang);
+const [consentBefore, consentAfter] = f.consent.split('{privacy}');
+const entries = <T extends Record<string, string>>(obj: T) => Object.entries(obj) as [string, string][];
+const fid = (name: string) => `${id}-${name}`;
+---
+
+<form
+  id={id}
+  class:list={['lead-form', `lead-form--${variant}`]}
+  name={formName}
+  method="POST"
+  action={thanks}
+  data-netlify="true"
+  netlify-honeypot="bot-field"
+  data-lead-form
+  data-variant={variant}
+  data-thanks={thanks}
+  data-endpoint={import.meta.env.PUBLIC_FORM_ENDPOINT || ''}
+  data-msg-required={t.form.required}
+  data-msg-email={t.form.errors.email}
+  data-msg-phone={t.form.errors.phone}
+  data-msg-contact={t.form.errors.contact}
+  data-msg-sending={t.form.sending}
+>
+  <input type="hidden" name="form-name" value={formName} />
+  <input type="hidden" name="language" value={lang} />
+  <input type="hidden" name="source" value={source} />
+  <p class="hp" aria-hidden="true">
+    <label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+  </p>
+
+  {
+    variant === 'quick' ? (
+      <div class="lead-form__body">
+        <div class="field">
+          <label for={fid('type')}>{f.type}</label>
+          <select class="select" id={fid('type')} name="property_type" required>
+            <option value="" disabled selected>
+              —
+            </option>
+            {entries(o.type).map(([k, v]) => (
+              <option value={k}>{v}</option>
+            ))}
+          </select>
+          <p class="field-error" aria-live="polite" />
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for={fid('postcode')}>{f.postcode}</label>
+            <input class="input" id={fid('postcode')} name="postcode" autocomplete="postal-code" placeholder={f.postcodePh} required />
+            <p class="field-error" aria-live="polite" />
+          </div>
+          <div class="field">
+            <label for={fid('city')}>{f.city}</label>
+            <input class="input" id={fid('city')} name="city" autocomplete="address-level2" placeholder={f.cityPh} required />
+            <p class="field-error" aria-live="polite" />
+          </div>
+        </div>
+        <div class="field">
+          <label for={fid('name')}>{f.name}</label>
+          <input class="input" id={fid('name')} name="name" autocomplete="name" placeholder={f.namePh} required />
+          <p class="field-error" aria-live="polite" />
+        </div>
+        <div class="row" data-contact-group>
+          <div class="field">
+            <label for={fid('phone')}>{f.phone}</label>
+            <input class="input" id={fid('phone')} name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder={f.phonePh} data-phone />
+            <p class="field-error" aria-live="polite" />
+          </div>
+          <div class="field">
+            <label for={fid('email')}>{f.email}</label>
+            <input class="input" id={fid('email')} name="email" type="email" autocomplete="email" placeholder={f.emailPh} />
+            <p class="field-error" aria-live="polite" />
+          </div>
+        </div>
+        <p class="field-error lead-form__group-error" data-contact-error aria-live="polite" />
+        <div class="field">
+          <label class="check">
+            <input type="checkbox" name="consent" value="yes" required />
+            <span>
+              {consentBefore}
+              <a href={privacyHref} target="_blank" rel="noopener">
+                {f.consentLink}
+              </a>
+              {consentAfter}
+            </span>
+          </label>
+          <p class="field-error" aria-live="polite" />
+        </div>
+        <button class="btn btn--block btn--lg" type="submit" data-submit>
+          <span data-submit-label>{t.form.quickSubmit}</span>
+          <Icon name="arrow" />
+        </button>
+      </div>
+    ) : (
+      <>
+        <div class="steps" aria-hidden="true" data-steps-indicator>
+          <div class="steps__bar">
+            <span data-progress />
+          </div>
+          <ol>
+            {t.form.steps.map((s, i) => (
+              <li data-step-dot={i}>
+                <span class="steps__num">{i + 1}</span>
+                <span class="steps__label">{s}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <p class="visually-hidden" aria-live="polite" data-step-announcer />
+
+        <fieldset class="step" data-step="0">
+          <legend class="step__title">{t.form.steps[0]}</legend>
+
+          <fieldset class="field">
+            <legend>{f.type}</legend>
+            <div class="choices choices--3">
+              {entries(o.type).map(([k, v]) => (
+                <label class="choice">
+                  <input type="radio" name="property_type" value={k} required />
+                  <span>{v}</span>
+                </label>
+              ))}
+            </div>
+            <p class="field-error" aria-live="polite" />
+          </fieldset>
+
+          <div class="field">
+            <label for={fid('street')}>{f.street}</label>
+            <input class="input" id={fid('street')} name="street" autocomplete="street-address" placeholder={f.streetPh} required />
+            <p class="field-error" aria-live="polite" />
+          </div>
+          <div class="row row--3">
+            <div class="field">
+              <label for={fid('postcode')}>{f.postcode}</label>
+              <input class="input" id={fid('postcode')} name="postcode" autocomplete="postal-code" placeholder={f.postcodePh} required />
+              <p class="field-error" aria-live="polite" />
+            </div>
+            <div class="field">
+              <label for={fid('city')}>{f.city}</label>
+              <input class="input" id={fid('city')} name="city" autocomplete="address-level2" placeholder={f.cityPh} required />
+              <p class="field-error" aria-live="polite" />
+            </div>
+            <div class="field">
+              <label for={fid('country')}>{f.country}</label>
+              <select class="select" id={fid('country')} name="country" required>
+                {entries(o.country).map(([k, v]) => (
+                  <option value={k} selected={k === lang || (lang === 'en' && k === 'nl')}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+              <p class="field-error" aria-live="polite" />
+            </div>
+          </div>
+
+          <fieldset class="field">
+            <legend>{f.rentalStatus}</legend>
+            <div class="choices">
+              {entries(o.rentalStatus).map(([k, v]) => (
+                <label class="choice">
+                  <input type="radio" name="rental_status" value={k} required />
+                  <span>{v}</span>
+                </label>
+              ))}
+            </div>
+            <p class="field-error" aria-live="polite" />
+          </fieldset>
+
+          <div class="row">
+            <div class="field">
+              <label for={fid('units')}>{f.units}</label>
+              <input class="input" id={fid('units')} name="units" type="number" min="1" max="999" inputmode="numeric" value="1" required />
+              <p class="field-error" aria-live="polite" />
+            </div>
+            <div class="field">
+              <label for={fid('rent')}>
+                {f.rent} <span class="opt">({t.form.optional})</span>
+              </label>
+              <input class="input" id={fid('rent')} name="monthly_rent" type="number" min="0" step="1" inputmode="numeric" placeholder={f.rentPh} />
+              <p class="field-error" aria-live="polite" />
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="step" data-step="1">
+          <legend class="step__title">{t.form.steps[1]}</legend>
+          <fieldset class="field">
+            <legend>{f.timeline}</legend>
+            <div class="choices">
+              {entries(o.timeline).map(([k, v]) => (
+                <label class="choice">
+                  <input type="radio" name="timeline" value={k} required />
+                  <span>{v}</span>
+                </label>
+              ))}
+            </div>
+            <p class="field-error" aria-live="polite" />
+          </fieldset>
+          <fieldset class="field">
+            <legend>{f.role}</legend>
+            <div class="choices">
+              {entries(o.role).map(([k, v]) => (
+                <label class="choice">
+                  <input type="radio" name="role" value={k} required />
+                  <span>{v}</span>
+                </label>
+              ))}
+            </div>
+            <p class="field-error" aria-live="polite" />
+          </fieldset>
+          <div class="field">
+            <label for={fid('message')}>
+              {f.message} <span class="opt">({t.form.optional})</span>
+            </label>
+            <textarea class="textarea" id={fid('message')} name="message" rows="4" placeholder={f.messagePh} />
+          </div>
+        </fieldset>
+
+        <fieldset class="step" data-step="2">
+          <legend class="step__title">{t.form.steps[2]}</legend>
+          <div class="field">
+            <label for={fid('name')}>{f.name}</label>
+            <input class="input" id={fid('name')} name="name" autocomplete="name" placeholder={f.namePh} required />
+            <p class="field-error" aria-live="polite" />
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for={fid('email')}>{f.email}</label>
+              <input class="input" id={fid('email')} name="email" type="email" autocomplete="email" placeholder={f.emailPh} required />
+              <p class="field-error" aria-live="polite" />
+            </div>
+            <div class="field">
+              <label for={fid('phone')}>{f.phone}</label>
+              <input class="input" id={fid('phone')} name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder={f.phonePh} required data-phone />
+              <p class="field-error" aria-live="polite" />
+            </div>
+          </div>
+          <fieldset class="field">
+            <legend>{f.contactPref}</legend>
+            <div class="choices">
+              {entries(o.contactPref).map(([k, v], i) => (
+                <label class="choice">
+                  <input type="radio" name="contact_preference" value={k} checked={i === 0} />
+                  <span>{v}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div class="field">
+            <label class="check">
+              <input type="checkbox" name="consent" value="yes" required />
+              <span>
+                {consentBefore}
+                <a href={privacyHref} target="_blank" rel="noopener">
+                  {f.consentLink}
+                </a>
+                {consentAfter}
+              </span>
+            </label>
+            <p class="field-error" aria-live="polite" />
+          </div>
+        </fieldset>
+
+        <div class="step-nav">
+          <button type="button" class="btn btn--ghost" data-prev hidden>
+            <Icon name="arrowLeft" />
+            {t.form.back}
+          </button>
+          <button type="button" class="btn btn--navy" data-next hidden>
+            {t.form.next}
+            <Icon name="arrow" />
+          </button>
+          <button class="btn btn--lg" type="submit" data-submit>
+            <span data-submit-label>{t.form.submit}</span>
+            <Icon name="arrow" />
+          </button>
+        </div>
+      </>
+    )
+  }
+
+  <div class="lead-form__error" role="alert" data-form-error hidden>
+    {fmt(t.form.errors.generic, { phone: t.common.phone })}
+  </div>
+  <p class="lead-form__privacy">
+    <Icon name="shield" size={16} />
+    {t.form.privacyNote}
+  </p>
+  <p class="visually-hidden" data-step-template={t.form.stepOf}></p>
+</form>
+
+<script>
+  type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+  const digits = (s: string) => (s.match(/\d/g) || []).length;
+
+  function setError(field: Field, msg: string) {
+    const wrap = field.closest('.field') as HTMLElement | null;
+    if (!wrap) return;
+    const out = wrap.querySelector(':scope > .field-error') as HTMLElement | null;
+    wrap.classList.toggle('is-invalid', !!msg);
+    if (out) out.textContent = msg;
+    if (field instanceof HTMLInputElement && (field.type === 'radio' || field.type === 'checkbox')) {
+      wrap.querySelectorAll('input').forEach((i) => i.setAttribute('aria-invalid', String(!!msg)));
+    } else {
+      field.setAttribute('aria-invalid', String(!!msg));
+    }
+  }
+
+  function validateField(form: HTMLFormElement, field: Field): boolean {
+    const ds = form.dataset;
+    let msg = '';
+    if (field instanceof HTMLInputElement && field.type === 'radio') {
+      const group = form.querySelectorAll<HTMLInputElement>(`input[name="${field.name}"]`);
+      const required = [...group].some((r) => r.required);
+      if (required && ![...group].some((r) => r.checked)) msg = ds.msgRequired!;
+    } else if (field instanceof HTMLInputElement && field.type === 'checkbox') {
+      if (field.required && !field.checked) msg = ds.msgRequired!;
+    } else {
+      const v = field.value.trim();
+      if (field.required && !v) msg = ds.msgRequired!;
+      else if (v && field instanceof HTMLInputElement && field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))
+        msg = ds.msgEmail!;
+      else if (v && field.hasAttribute('data-phone') && digits(v) < 8) msg = ds.msgPhone!;
+      else if (v && !field.checkValidity()) msg = ds.msgRequired!;
+    }
+    setError(field, msg);
+    return !msg;
+  }
+
+  /** Quick form: at least one of phone / email. */
+  function validateContactGroup(form: HTMLFormElement): boolean {
+    const group = form.querySelector('[data-contact-group]');
+    if (!group) return true;
+    const phone = form.querySelector<HTMLInputElement>('input[name="phone"]')!;
+    const email = form.querySelector<HTMLInputElement>('input[name="email"]')!;
+    const out = form.querySelector<HTMLElement>('[data-contact-error]')!;
+    const ok = !!(phone.value.trim() || email.value.trim());
+    out.textContent = ok ? '' : form.dataset.msgContact!;
+    group.classList.toggle('is-invalid', !ok);
+    return ok;
+  }
+
+  function validateScope(form: HTMLFormElement, scope: ParentNode): boolean {
+    const fields = [...scope.querySelectorAll<Field>('input:not([type=hidden]):not([name="bot-field"]), select, textarea')];
+    const seen = new Set<string>();
+    let firstInvalid: Field | null = null;
+    for (const fld of fields) {
+      if (fld instanceof HTMLInputElement && fld.type === 'radio') {
+        if (seen.has(fld.name)) continue;
+        seen.add(fld.name);
+      }
+      if (!validateField(form, fld) && !firstInvalid) firstInvalid = fld;
+    }
+    const groupOk = scope.querySelector('[data-contact-group]') ? validateContactGroup(form) : true;
+    if (!groupOk && !firstInvalid) firstInvalid = form.querySelector<Field>('input[name="phone"]');
+    firstInvalid?.focus();
+    return !firstInvalid;
+  }
+
+  function initSteps(form: HTMLFormElement) {
+    const steps = [...form.querySelectorAll<HTMLElement>('[data-step]')];
+    if (steps.length < 2) return null;
+    form.classList.add('is-stepped');
+    const prev = form.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = form.querySelector<HTMLButtonElement>('[data-next]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const bar = form.querySelector<HTMLElement>('[data-progress]')!;
+    const dots = [...form.querySelectorAll<HTMLElement>('[data-step-dot]')];
+    const announcer = form.querySelector<HTMLElement>('[data-step-announcer]')!;
+    const template = form.querySelector<HTMLElement>('[data-step-template]')!.dataset.stepTemplate!;
+    let current = 0;
+
+    const show = (i: number, focus = true) => {
+      current = i;
+      steps.forEach((s, n) => (s.hidden = n !== i));
+      dots.forEach((d, n) => {
+        d.classList.toggle('is-done', n < i);
+        d.classList.toggle('is-current', n === i);
+      });
+      bar.style.width = `${((i + 1) / steps.length) * 100}%`;
+      prev.hidden = i === 0;
+      next.hidden = i === steps.length - 1;
+      submit.hidden = i !== steps.length - 1;
+      announcer.textContent = template.replace('{n}', String(i + 1)).replace('{total}', String(steps.length));
+      if (focus) {
+        const top = form.getBoundingClientRect().top + window.scrollY - 100;
+        if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
+        steps[i].querySelector<HTMLElement>('input:not([type=hidden]), select, textarea')?.focus({ preventScroll: true });
+      }
+    };
+    next.addEventListener('click', () => validateScope(form, steps[current]) && show(current + 1));
+    prev.addEventListener('click', () => show(current - 1));
+    // Enter on an earlier step advances instead of submitting
+    form.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && current < steps.length - 1 && (e.target as HTMLElement).tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        next.click();
+      }
+    });
+    show(0, false);
+    return { get current() { return current; }, steps, show };
+  }
+
+  function prefill(form: HTMLFormElement) {
+    const params = new URLSearchParams(location.search);
+    const type = params.get('type');
+    const rent = params.get('rent');
+    if (type) {
+      const r = form.querySelector<HTMLInputElement>(`input[name="property_type"][value="${CSS.escape(type)}"]`);
+      if (r) r.checked = true;
+      const s = form.querySelector<HTMLSelectElement>('select[name="property_type"]');
+      if (s && [...s.options].some((o) => o.value === type)) s.value = type;
+    }
+    const rentInput = form.querySelector<HTMLInputElement>('input[name="monthly_rent"]');
+    if (rent && rentInput && /^\d+$/.test(rent)) rentInput.value = rent;
+  }
+
+  async function send(form: HTMLFormElement) {
+    const data = new FormData(form);
+    const endpoint = form.dataset.endpoint;
+    const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+    if (endpoint) {
+      const res = await fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(String(res.status));
+      return;
+    }
+    if (isLocal) {
+      // Local development: there is no form backend, so log the test lead and continue.
+      console.info('[Huurbaken] Test lead (not sent):', Object.fromEntries(data as any));
+      await new Promise((r) => setTimeout(r, 500));
+      return;
+    }
+    const res = await fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(data as any).toString(),
+    });
+    if (!res.ok) throw new Error(String(res.status));
+  }
+
+  document.querySelectorAll<HTMLFormElement>('[data-lead-form]').forEach((form) => {
+    form.noValidate = true; // JS takes over validation (native validation stays as no-JS fallback)
+    const stepper = initSteps(form);
+    prefill(form);
+
+    // Validate on blur once touched; clear errors as soon as the user fixes them
+    form.addEventListener('focusout', (e) => {
+      const el = e.target as Field;
+      if (!el.name || el.name === 'bot-field' || (el as HTMLInputElement).type === 'radio') return;
+      if (el.value || el.closest('.field')?.classList.contains('is-invalid')) validateField(form, el);
+    });
+    form.addEventListener('input', (e) => {
+      const el = e.target as Field;
+      if (el.closest('.is-invalid')) validateField(form, el);
+      if (el.closest('[data-contact-group]')?.classList.contains('is-invalid')) validateContactGroup(form);
+    });
+    form.addEventListener('change', (e) => {
+      const el = e.target as Field;
+      if (el instanceof HTMLInputElement && (el.type === 'radio' || el.type === 'checkbox')) validateField(form, el);
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (stepper) {
+        // validate every step; jump to the first one with a problem
+        for (let i = 0; i < stepper.steps.length; i++) {
+          if (!validateScope(form, stepper.steps[i])) {
+            if (i !== stepper.current) {
+              stepper.show(i);
+              validateScope(form, stepper.steps[i]);
+            }
+            return;
+          }
+        }
+      } else if (!validateScope(form, form)) return;
+
+      const btn = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+      const label = btn.querySelector<HTMLElement>('[data-submit-label]')!;
+      const original = label.textContent;
+      const errorBox = form.querySelector<HTMLElement>('[data-form-error]')!;
+      btn.disabled = true;
+      label.textContent = form.dataset.msgSending!;
+      errorBox.hidden = true;
+      try {
+        await send(form);
+        const name = (form.querySelector<HTMLInputElement>('input[name="name"]')?.value || '').trim().split(/\s+/)[0];
+        try {
+          sessionStorage.setItem('hb-lead-name', name);
+        } catch {}
+        location.href = form.dataset.thanks!;
+      } catch {
+        errorBox.hidden = false;
+        btn.disabled = false;
+        label.textContent = original;
+      }
+    });
+  });
+</script>
+
+<style>
+  .lead-form {
+    position: relative;
+  }
+  .lead-form__body,
+  .step {
+    display: grid;
+    gap: 1rem;
+  }
+  .step {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    gap: 1.25rem;
+  }
+  .step + .step {
+    margin-top: 2rem;
+  }
+  .is-stepped .step + .step {
+    margin-top: 0;
+  }
+  .step__title {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 600;
+    color: var(--harbour);
+    margin-bottom: 0.25rem;
+    padding: 0;
+  }
+  fieldset.field {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  fieldset.field legend {
+    margin-bottom: 0.45rem;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .row--3 {
+    grid-template-columns: 1fr 1.4fr 1.2fr;
+  }
+  @media (max-width: 560px) {
+    .row,
+    .row--3 {
+      grid-template-columns: 1fr;
+    }
+    .lead-form--quick .row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 380px) {
+    .lead-form--quick .row {
+      grid-template-columns: 1fr;
+    }
+  }
+  .row.is-invalid .input {
+    border-color: var(--error);
+  }
+  .lead-form__group-error {
+    margin: -0.5rem 0 0;
+  }
+
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .choices--3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  }
+  @media (max-width: 480px) {
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+  }
+  .choice {
+    position: relative;
+    display: block;
+    cursor: pointer;
+  }
+  .choice input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+  }
+  .choice span {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 48px;
+    height: 100%;
+    padding: 0.6rem 1rem;
+    border: 1.5px solid #cfc7b8;
+    border-radius: var(--radius-s);
+    background: var(--white);
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--ink);
+    transition:
+      border-color 0.15s,
+      background-color 0.15s,
+      box-shadow 0.15s;
+  }
+  .choice span::before {
+    content: '';
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid #b8afa0;
+    background: var(--white);
+    transition:
+      border 0.15s,
+      background-color 0.15s;
+  }
+  .choice:hover span {
+    border-color: var(--harbour-60);
+  }
+  .choice input:checked + span {
+    border-color: var(--quay);
+    background: var(--quay-soft);
+    box-shadow: inset 0 0 0 1px var(--quay);
+  }
+  .choice input:checked + span::before {
+    border: 5px solid var(--quay);
+  }
+  .choice input:focus-visible + span {
+    outline: 3px solid var(--amber);
+    outline-offset: 2px;
+  }
+  .field.is-invalid .choice span {
+    border-color: var(--error);
+  }
+
+  .steps {
+    margin-bottom: 1.75rem;
+  }
+  .steps__bar {
+    height: 6px;
+    background: var(--sand-deep);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .steps__bar span {
+    display: block;
+    height: 100%;
+    width: 33%;
+    background: linear-gradient(90deg, var(--quay), var(--amber));
+    border-radius: inherit;
+    transition: width 0.35s ease;
+  }
+  .steps ol {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    list-style: none;
+    margin: 0.9rem 0 0;
+    padding: 0;
+    gap: 0.5rem;
+  }
+  .steps li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--step--1);
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .steps__num {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1.5px solid #cfc7b8;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: var(--white);
+  }
+  .steps li.is-current {
+    color: var(--harbour);
+  }
+  .steps li.is-current .steps__num {
+    background: var(--harbour);
+    border-color: var(--harbour);
+    color: var(--white);
+  }
+  .steps li.is-done .steps__num {
+    background: var(--quay);
+    border-color: var(--quay);
+    color: var(--white);
+  }
+  .lead-form:not(.is-stepped) .steps {
+    display: none;
+  }
+  @media (max-width: 480px) {
+    .steps__label {
+      display: none;
+    }
+    .steps li.is-current .steps__label {
+      display: inline;
+    }
+  }
+
+  .step-nav {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: space-between;
+    margin-top: 1.75rem;
+    flex-wrap: wrap;
+  }
+  .step-nav [data-next],
+  .step-nav [data-submit] {
+    margin-left: auto;
+  }
+  .step-nav [hidden] {
+    display: none;
+  }
+  @media (max-width: 480px) {
+    .step-nav .btn {
+      flex: 1;
+    }
+  }
+
+  .lead-form__error {
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-s);
+    background: #fbe9e7;
+    color: var(--error);
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+  .lead-form__privacy {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    margin: 1rem 0 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .lead-form__privacy :global(svg) {
+    color: var(--quay);
+    flex: none;
+  }
+</style>

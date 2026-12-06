@@ -1,0 +1,70 @@
+---
+import Icon from './Icon.astro';
+import { useT, path, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+
+<div class="mobile-cta" data-mobile-cta>
+  <a href={t.common.phoneHref} class="mobile-cta__call" aria-label={`${t.common.callUs}: ${t.common.phone}`}>
+    <Icon name="phone" />
+  </a>
+  <a href={path('sell', lang)} class="btn mobile-cta__main">{t.common.cta}</a>
+</div>
+
+<script>
+  // Hide the sticky bar while a lead form is on screen (no double CTA).
+  const bar = document.querySelector<HTMLElement>('[data-mobile-cta]');
+  const forms = document.querySelectorAll('[data-lead-form]');
+  if (bar && forms.length && 'IntersectionObserver' in window) {
+    const visible = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+      bar.classList.toggle('is-hidden', visible.size > 0);
+    });
+    forms.forEach((f) => io.observe(f));
+  }
+</script>
+
+<style>
+  .mobile-cta {
+    display: none;
+  }
+  @media (max-width: 720px) {
+    .mobile-cta {
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 40;
+      display: flex;
+      gap: 0.6rem;
+      padding: 0.7rem var(--gutter) calc(0.7rem + env(safe-area-inset-bottom));
+      background: rgb(255 255 255 / 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -6px 20px rgb(14 43 58 / 0.08);
+      transition: transform 0.25s ease;
+    }
+    .mobile-cta.is-hidden {
+      transform: translateY(110%);
+    }
+  }
+  .mobile-cta__call {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 2px solid var(--harbour);
+    color: var(--harbour);
+  }
+  .mobile-cta__main {
+    flex: 1;
+    min-height: 50px;
+  }
+</style>

@@ -1,0 +1,27 @@
+{
+  "name": "huurbaken-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bilingual (NL/EN) website for Huurbaken – we buy rented homes and buildings directly from owners.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "brand": "node scripts/build-brand.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource-variable/inter": "^5.3.0",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource/fraunces": "^5.3.0",
+    "@types/node": "^26.6.11",
+    "opentype.js": "^2.0.0",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3"
+  }
+}
